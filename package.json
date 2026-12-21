@@ -20,8 +20,5 @@
   "author": "MalzaCAr",
   "license": "ISC",
   "keywords": [],
-  "description": "A very terrible discord bot",
-  "devDependencies": {
-    "eslint": "^10.17.0"
-  }
+  "description": "A very terrible discord bot"
 }
