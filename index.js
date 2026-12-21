@@ -86,6 +86,18 @@ client.on('messageCreate', async message => {
 });
 
 client.on('interactionCreate', async interaction => {
+	if (interaction.isAutocomplete()) {
+		const command = client.commands.get(interaction.commandName);
+
+		if (command?.autocomplete) {
+			await command.autocomplete(interaction);
+		} else {
+			await interaction.respond([]);
+		}
+
+		return;
+	}
+	
 	if (!interaction.isCommand()) return;
 
 	const command = client.commands.get(interaction.commandName);
