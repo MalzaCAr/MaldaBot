@@ -20,14 +20,23 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    command: npm start
+    volumes:
+      - .:/app
+      - /app/node_modules
     environment:
-      NODE_ENV: production
+      NODE_ENV: development
       DISCORD_TOKEN: ${DISCORD_TOKEN}
       PGHOST: ${PGHOST}
       PGPORT: ${PGPORT}
       PGUSER: ${PGUSER}
       PGPASSWORD: ${PGPASSWORD}
       PGDATABASE: ${PGDATABASE}
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
 
 volumes:
   postgres_data:

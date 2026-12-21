@@ -14,13 +14,11 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "NODE_ENV=development && node index.js"
+    "start": "node index.js",
+    "dev": "node --watch index.js"
   },
   "author": "MalzaCAr",
   "license": "ISC",
   "keywords": [],
-  "description": "A very terrible discord bot",
-  "devDependencies": {
-    "eslint": "^10.17.0"
-  }
+  "description": "A very terrible discord bot"
 }

@@ -59,12 +59,14 @@ module.exports = {
         try {
             await client.query('BEGIN');
 
-            /*await client.query('DROP TABLE IF EXISTS Servers CASCADE;');
+            /**
+            await client.query('DROP TABLE IF EXISTS Servers CASCADE;');
             await client.query('DROP TABLE IF EXISTS Channels CASCADE;');
             await client.query('DROP TABLE IF EXISTS Users CASCADE;');
             await client.query('DROP TABLE IF EXISTS Users_Servers CASCADE;');
             await client.query('DROP TABLE IF EXISTS Reminders CASCADE;');
-            await client.query('DROP TABLE IF EXISTS reg CASCADE;');*/
+            await client.query('DROP TABLE IF EXISTS reg CASCADE;');
+            */
             
             await client.query(
                 `CREATE TABLE IF NOT EXISTS Servers(
@@ -84,7 +86,9 @@ module.exports = {
             await client.query(
                 `CREATE TABLE IF NOT EXISTS Users(
                     disc_id BIGINT PRIMARY KEY,
-                    nickname VARCHAR(32) NOT NULL);`
+                    nickname VARCHAR(32) NOT NULL,
+                    timezone VARCHAR(50)
+                );`
             );
 
             await client.query(
@@ -102,7 +106,7 @@ module.exports = {
                     rem_id INT PRIMARY KEY,
                     memo VARCHAR(255) NOT NULL,
                     due_date TIMESTAMP NOT NULL,
-                    channel_id BIGINT NOT NULL,
+                    channel_id BIGINT,
                     FOREIGN KEY (channel_id) REFERENCES Channels(channel_id),
                     disc_id BIGINT NOT NULL,
                     FOREIGN KEY (disc_id) REFERENCES Users(disc_id)
