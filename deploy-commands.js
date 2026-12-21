@@ -2,12 +2,19 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { REST } = require('@discordjs/rest');
 const { Routes } = require('discord-api-types/v9');
-const { clientId } = require('./config.json');
 const dotenv = require('dotenv');
-//const { get } = require('node:http');
 
 dotenv.config();
 const token = process.env.DISCORD_TOKEN;
+const clientId = process.env.DISCORD_CLIENT_ID;
+
+if (!token) {
+	throw new Error('DISCORD_TOKEN is required');
+}
+if (!clientId) {
+    throw new Error('DISCORD_CLIENT_ID is required');
+}
+
 
 function getCommands(clientCommands, folderPath) {
 	let commands = [];
