@@ -86,6 +86,18 @@ client.on('messageCreate', async message => {
 });
 
 client.on('interactionCreate', async interaction => {
+	if (interaction.isAutocomplete()) {
+		const command = client.commands.get(interaction.commandName);
+
+		if (command?.autocomplete) {
+			await command.autocomplete(interaction);
+		} else {
+			await interaction.respond([]);
+		}
+
+		return;
+	}
+	
 	if (!interaction.isCommand()) return;
 
 	const command = client.commands.get(interaction.commandName);
@@ -119,9 +131,15 @@ setInterval(async function() {
 		//remove parenthesis from beginning and end, make into array
 		row = row[0].slice(1,-1).split(',');
 
-		const channel = client.channels.cache.get(row[1]);
-		channel.send(`<@${row[2]}>: ${row[0]}`);
-
+		if (row[1]) {
+			const channel = client.channels.cache.get(row[1]);
+			channel.send(`<@${row[2]}>: ${row[0]}`);
+		} else {
+			client.users.fetch(row[2]).then(user => {
+				user.send(`Reminder: ${row[0]}`);
+			});
+		}
+		
 		try {
 			//delete the reminder after you're done with it
 			await query({

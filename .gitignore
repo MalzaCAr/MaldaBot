@@ -4,3 +4,4 @@ config.json
 actions-runner
 .vscode
 logfile.log
+docker-compose.yml

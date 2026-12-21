@@ -20,23 +20,21 @@ module.exports = {
         //.setDefaultMemberPermissions(PermissionFlagsBits.Administrator), //ppl in server are assholes lol
 
 	async execute(interaction) {
-        //============================
-        //TO BE IMPLEMENTED
-        //============================
-        
-        console.log(interaction);
-        
         let reminderMemo = interaction.options.data.find(arg => arg.name === 'memo').value;
         let discID = interaction.user.id;
         let nickname = interaction.user.username;
-        let channelID = interaction.channelId;
-        let guildID = interaction.guild.id, guildName = interaction.guild.name;
-
+        
+        let channelID = null, channelName = null;
+        let guildID = null, guildName = null;
+        if (interaction.guild) {
+            guildID = interaction.guild.id, guildName = interaction.guild.name;
+            channelID = interaction.channelId, channelName = interaction.channel.name;
+        }
         //no funny @everyone @here, or role pings
         const nonoterms = [/@everyone/i, /@here/i, /<@&\d+>/g]; 
         for (let nonoterm of nonoterms) {
             if (reminderMemo.search(nonoterm) != -1) {
-                interaction.reply({content: `no, fuck off <@${discID}>`, ephemeral: true});
+                interaction.reply({content: `You really think you're slick`, ephemeral: true});
                 return;
             }
         }
@@ -56,14 +54,14 @@ module.exports = {
         //this does the "the bot is thinking ..." so the command doesn't time out if the db is lagging or smth
         await interaction.deferReply(); 
 
-        let futureDateInMillis = cmdInptToMs(timeString);
+        let futureDateMs = cmdInptToMs(timeString);
 
         //some idiot proofing :P
-        if (futureDateInMillis <= 0) { 
+        if (futureDateMs <= 0) { 
             await interaction.editReply({content: "Wrong syntax in `time` field", ephemeral: true});
             return;
         }
-        if (futureDateInMillis > 31556926000) {
+        if (futureDateMs > 31556926000) {
             await interaction.editReply({content: "Sorry, the reminder can't be over 1 year into the future", ephemeral: true});
             return;
         }
@@ -72,30 +70,29 @@ module.exports = {
         let res;
         let client = await getClient();
         try {
-            let channelName = interaction.channel.name;
-            let guildName = interaction.guild.name;
-
             await client.query('BEGIN');
-
-            await client.query({
-                text: "INSERT INTO servers VALUES ($1, $2) ON CONFLICT (guild_id) DO NOTHING;",
-                values:[guildID, guildName]
-            });
-            
-            await client.query({
-                text: "INSERT INTO channels VALUES ($1, $2, $3) ON CONFLICT (channel_id) DO NOTHING;",
-                values: [channelID, channelName, guildID]
-            });
 
             await client.query({
                 text:"INSERT INTO users VALUES ($1, $2) ON CONFLICT (disc_id) DO NOTHING;", 
                 values: [discID, nickname]
             });
 
-            await client.query({
-                text: "INSERT INTO users_servers VALUES ($1, $2) ON CONFLICT (disc_id, guild_id) DO NOTHING;",
-                values: [discID, guildID]
-            });
+            if (interaction.guild) {
+                await client.query({
+                    text: "INSERT INTO servers VALUES ($1, $2) ON CONFLICT (guild_id) DO NOTHING;",
+                    values:[guildID, guildName]
+                });
+                
+                await client.query({
+                    text: "INSERT INTO channels VALUES ($1, $2, $3) ON CONFLICT (channel_id) DO NOTHING;",
+                    values: [channelID, channelName, guildID]
+                });
+
+                await client.query({
+                    text: "INSERT INTO users_servers VALUES ($1, $2) ON CONFLICT (disc_id, guild_id) DO NOTHING;",
+                    values: [discID, guildID]
+                });
+            }
 
             await client.query('COMMIT');
 
@@ -131,7 +128,7 @@ module.exports = {
 
         let currentDate = new Date(Date.now())
         let dueDate = new Date(Date.now())
-        dueDate.setTime(currentDate.getTime() + futureDateInMillis + 1000);
+        dueDate.setTime(currentDate.getTime() + futureDateMs + 1000);
 
         //since my way of doing ids *can* result in primary key conflicts, this will try multiple times to insert
         for (let i = 0; true; i++) {

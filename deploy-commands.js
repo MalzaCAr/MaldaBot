@@ -4,7 +4,7 @@ const { REST } = require('@discordjs/rest');
 const { Routes } = require('discord-api-types/v9');
 const { clientId } = require('./config.json');
 const dotenv = require('dotenv');
-const { get } = require('node:http');
+//const { get } = require('node:http');
 
 dotenv.config();
 const token = process.env.DISCORD_TOKEN;
@@ -17,7 +17,9 @@ function getCommands(clientCommands, folderPath) {
 		const commandFiles = fs.readdirSync(`./${folderPath}/${folder}`).filter(file => file.endsWith('.js'));
 
 		for (const file of commandFiles) {
-			const command = require(`./${folderPath}/${folder}/${file}`);
+			const commandPath = path.resolve(__dirname, folderPath, folder, file);
+			const command = require(commandPath);
+			command.filePath = commandPath;
 			command.category = folder;
 
 			if (command.data !== undefined) {
