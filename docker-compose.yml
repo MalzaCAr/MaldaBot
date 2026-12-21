@@ -20,8 +20,12 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    command: npm run dev
+    volumes:
+      - .:/app
+      - /app/node_modules
     environment:
-      NODE_ENV: production
+      NODE_ENV: development
       DISCORD_TOKEN: ${DISCORD_TOKEN}
       PGHOST: ${PGHOST}
       PGPORT: ${PGPORT}
