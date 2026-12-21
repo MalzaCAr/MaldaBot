@@ -7,11 +7,11 @@ dotenv.config();
 
 //Reminder stuff
 const pool = new Pool({
-    host: 'localhost',
-    port: 5432,
-    user: 'postgres',
-    password: 'postgres',
-    database: 'maldadb',
+    host: process.env.PGHOST || 'localhost',
+    port: Number(process.env.PGPORT || 5432),
+    user: process.env.PGUSER || 'postgres',
+    password: process.env.PGPASSWORD || 'postgres',
+    database: process.env.PGDATABASE || 'maldadb',
     max: 20,
     connectionTimeoutMillis: 20000
 });
@@ -120,12 +120,13 @@ module.exports = {
                 );`
             );
 
-            await client.query('COMMIT');
+           await client.query('COMMIT');
 
-            await client.release();
         } catch (error) {
             await client.query('ROLLBACK');
-            console.error(error);
+            throw error;
+        } finally {
+            client.release();
         }
     },
     /**
