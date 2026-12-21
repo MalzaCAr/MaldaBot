@@ -10,8 +10,8 @@ module.exports = {
         .setRequired(true)),
 
 	async execute(interaction) {
-        let reqID = Number(interaction.options.data.find(arg => arg.name === "reminderid").value); //requested id
-        let discID = interaction.member.id, guildId = interaction.member.guild.id;
+        let reqID = Number(interaction.options.data.find(arg => arg.name === "reminderid").value);
+        let discID = interaction.user.id;
 
         let res;
         try {

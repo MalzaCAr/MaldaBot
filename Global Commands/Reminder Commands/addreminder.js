@@ -24,11 +24,11 @@ module.exports = {
         let discID = interaction.user.id;
         let nickname = interaction.user.username;
         
-        let channelID = null, ChannelName = null;
+        let channelID = null, channelName = null;
         let guildID = null, guildName = null;
         if (interaction.guild) {
             guildID = interaction.guild.id, guildName = interaction.guild.name;
-            channelID = interaction.channelId, ChannelName = interaction.channel.name;
+            channelID = interaction.channelId, channelName = interaction.channel.name;
         }
         //no funny @everyone @here, or role pings
         const nonoterms = [/@everyone/i, /@here/i, /<@&\d+>/g]; 
