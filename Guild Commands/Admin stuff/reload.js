@@ -5,36 +5,57 @@ const { PermissionFlagsBits } = require('discord-api-types/v10');
 //this is not blatantly copied from mgram i swear
 
 module.exports = {
-	data: new SlashCommandBuilder()
-    .setName(`reload`)
-    .setDescription(`Reloads a command`)
-	.addStringOption(option => option.setName('command')
-		.setDescription('Name of the command to reload')
-		.setRequired(true))
-		.setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
-		
-	async execute(interaction) {
-		const commandName = interaction.options.data.find(arg => arg.name === 'command').value.toLowerCase();
+    data: new SlashCommandBuilder()
+        .setName('reload')
+        .setDescription('Reloads a command')
+        .addStringOption(option => option
+            .setName('command')
+            .setDescription('Name of the command to reload')
+            .setRequired(true))
+        .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
 
-		const command = interaction.client.commands.get(commandName)
-			// || interaction.client.commands.find(cmd => cmd.aliases && cmd.aliases.includes(commandName));
+    async execute(interaction) {
+        const commandName = interaction.options
+            .getString('command', true)
+            .toLowerCase();
 
-		if (!command) {
-			return interaction.reply({ content: `There is no command with name or alias \`${commandName}\`` });
-		}
+        const command = interaction.client.commands.get(commandName);
 
-		const commandFolders = fs.readdirSync('./commands');
-		const folderName = commandFolders.find(folder => fs.readdirSync(`./commands/${folder}`).includes(`${command.data.name}.js`));
+        if (!command) {
+            return interaction.reply({
+                content: `There is no command named \`${commandName}\`.`,
+                ephemeral: true,
+            });
+        }
 
-		delete require.cache[require.resolve(`../${folderName}/${command.data.name}.js`)];
+        if (!command.filePath) {
+            return interaction.reply({
+                content: `I don't know the source file for \`${commandName}\`.`,
+                ephemeral: true,
+            });
+        }
 
-		try {
-			const newCommand = require(`../${folderName}/${command.data.name}.js`);
-			interaction.client.commands.set(newCommand.data.name, newCommand);
-			interaction.reply({ content: `Command \`${newCommand.data.name}\` was reloaded!`, ephemeral: true});
-		} catch (err) {
-			console.error(err);
-			interaction.reply({ content: `There was an error while reloading a command \`${command.name}\`:\n\`${err.message}\`` });
-		}
-	},
+        try {
+            const commandPath = require.resolve(command.filePath);
+            delete require.cache[commandPath];
+
+            const newCommand = require(commandPath);
+            newCommand.filePath = commandPath;
+            newCommand.category = command.category;
+
+            interaction.client.commands.delete(commandName);
+            interaction.client.commands.set(newCommand.data.name, newCommand);
+
+            await interaction.reply({
+                content: `Command \`${newCommand.data.name}\` was reloaded.`,
+                ephemeral: true,
+            });
+        } catch (error) {
+            console.error(error);
+            await interaction.reply({
+                content: `Failed to reload \`${commandName}\`.`,
+                ephemeral: true,
+            });
+        }
+    },
 };
