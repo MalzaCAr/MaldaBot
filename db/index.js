@@ -106,7 +106,7 @@ module.exports = {
                     rem_id INT PRIMARY KEY,
                     memo VARCHAR(255) NOT NULL,
                     due_date TIMESTAMP NOT NULL,
-                    channel_id BIGINT NOT NULL,
+                    channel_id BIGINT,
                     FOREIGN KEY (channel_id) REFERENCES Channels(channel_id),
                     disc_id BIGINT NOT NULL,
                     FOREIGN KEY (disc_id) REFERENCES Users(disc_id)
