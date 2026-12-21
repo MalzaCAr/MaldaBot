@@ -31,4 +31,6 @@ jobs:
         with:
           context: .
           push: true
-          tags: ghcr.io/malzacar/maldabot:${{ github.event.release.tag_name || github.ref_name }}
+          tags: |
+            ghcr.io/malzacar/maldabot:${{ github.event.release.tag_name || github.ref_name }}
+            ghcr.io/malzacar/maldabot:latest
